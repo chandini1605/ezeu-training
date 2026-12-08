@@ -87,7 +87,7 @@ def get_tool(tool_id: int, db: Session = Depends(get_db)):
 
 
 # Create Tool
-@app.post("/tools")
+@app.post("/tools", status_code=201)
 def create_tool(tool: ToolCreate, db: Session = Depends(get_db)):
     try:
         new_tool = ToolModel(
