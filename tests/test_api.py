@@ -105,7 +105,7 @@ def create_test_tool():
 
     response = client.post("/tools", json=new_tool)
 
-    assert response.status_code == 200
+    assert response.status_code == 201
 
     return response.json()["tool"]["id"]
 
@@ -156,6 +156,14 @@ def test_get_tool_by_id():
     assert response.json()["category"] == "Electronics"
 
 
+def test_get_nonexistent_tool():
+
+    response = client.get("/tools/999999")
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Tool Not Found"
+
+
 # ---------------- CREATE TOOL TEST ----------------
 
 def test_create_tool():
@@ -168,7 +176,7 @@ def test_create_tool():
 
     response = client.post("/tools", json=new_tool)
 
-    assert response.status_code == 200
+    assert response.status_code == 201
     assert response.json()["message"] == "Tool created successfully"
     assert response.json()["tool"]["name"] == "Keyboard"
     assert response.json()["tool"]["id"] is not None
