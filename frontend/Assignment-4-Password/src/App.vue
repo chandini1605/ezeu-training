@@ -1,6 +1,6 @@
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 
 const Password = ref('')
 const showPassword = ref(false)
@@ -21,14 +21,28 @@ function hasSymbol() {
   return /[^a-zA-Z0-9]/.test(Password.value)
 }
 
-function strengthScore() {
+const strengthScore = computed(() => {
   return [
     hasMinLength(),
     hasNumber(),
     hasUppercase(),
     hasSymbol()
   ].filter(Boolean).length
-}
+})
+
+const strengthLabel = computed(() => {
+  if (Password.value.length === 0) return 'Not entered'
+  if (strengthScore.value <= 1) return 'Weak'
+  if (strengthScore.value <= 3) return 'Okay'
+  return 'Strong'
+})
+
+const barColor = computed(() => {
+  if (Password.value.length === 0) return 'transparent'
+  if (strengthScore.value <= 1) return 'red'
+  if (strengthScore.value <= 3) return 'orange'
+  return 'green'
+})
 </script>
 
 <template>
@@ -71,22 +85,16 @@ function strengthScore() {
     At least 1 symbol
   </p>
 
-  <p>Password Strength: {{ strengthScore() }}</p>
+  <p>Password Strength: {{ strengthScore }}</p>
 
-  <p v-if="strengthScore() <= 1">Weak</p>
-  <p v-else-if="strengthScore() <= 3">Okay</p>
-  <p v-else>Strong</p>
+  <p>Strength: {{ strengthLabel }}</p>
 
   <div class="strength-bar">
     <div
       class="strength-fill"
       :style="{
-        width: (strengthScore() / 4 * 100) + '%',
-        backgroundColor: strengthScore() <= 1
-          ? 'red'
-          : strengthScore() <= 3
-            ? 'orange'
-            : 'green'
+        width: (strengthScore / 4 * 100) + '%',
+        backgroundColor: barColor
       }"
     ></div>
   </div>

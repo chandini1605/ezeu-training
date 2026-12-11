@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, nextTick } from 'vue'
 
 const array = ref([])
 const name = ref('')
@@ -8,18 +8,22 @@ const errorMessage = ref('')
 const searchText = ref('')
 const nextId = ref(1)
 
+const nameInput = ref(null)
+
 function clearError() {
   errorMessage.value = ''
 }
 
-function addItem() {
+async function addItem() {
   const trimmedName = name.value.trim()
 
+  // Validate item name
   if (!trimmedName) {
     errorMessage.value = 'Please enter an item name!'
     return
   }
 
+  // Validate quantity
   if (
     quantity.value === '' ||
     !Number.isFinite(quantity.value) ||
@@ -29,6 +33,7 @@ function addItem() {
     return
   }
 
+  // Prevent duplicate items
   const duplicate = array.value.some(
     item => item.name.toLowerCase() === trimmedName.toLowerCase()
   )
@@ -38,6 +43,7 @@ function addItem() {
     return
   }
 
+  // Add exactly one item
   array.value.push({
     id: nextId.value++,
     name: trimmedName,
@@ -45,9 +51,14 @@ function addItem() {
     bought: false
   })
 
+  // Reset inputs
   name.value = ''
   quantity.value = 1
   errorMessage.value = ''
+
+  // Day 20: Focus the name input after adding
+  await nextTick()
+  nameInput.value?.focus()
 }
 
 function deleteItem(id) {
@@ -74,8 +85,10 @@ const filteredItems = computed(() => {
 <template>
   <h1>Grocery List</h1>
 
+  <!-- Day 18: Single form submission handler -->
   <form @submit.prevent="addItem">
     <input
+      ref="nameInput"
       v-model="name"
       type="text"
       placeholder="Enter Item Name"
@@ -90,7 +103,9 @@ const filteredItems = computed(() => {
       @input="clearError"
     />
 
-    <button type="submit">Add Item</button>
+    <button type="submit">
+      Add Item
+    </button>
   </form>
 
   <p v-if="errorMessage" class="error">
@@ -121,7 +136,10 @@ const filteredItems = computed(() => {
         {{ item.name }} — Quantity: {{ item.quantity }}
       </span>
 
-      <button type="button" @click="deleteItem(item.id)">
+      <button
+        type="button"
+        @click="deleteItem(item.id)"
+      >
         ✕
       </button>
     </li>
