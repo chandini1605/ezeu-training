@@ -1,4 +1,3 @@
-
 <script setup>
 import { ref, computed } from 'vue'
 
@@ -9,11 +8,24 @@ const errorMessage = ref('')
 const searchText = ref('')
 const nextId = ref(1)
 
+function clearError() {
+  errorMessage.value = ''
+}
+
 function addItem() {
   const trimmedName = name.value.trim()
 
   if (!trimmedName) {
     errorMessage.value = 'Please enter an item name!'
+    return
+  }
+
+  if (
+    quantity.value === '' ||
+    !Number.isFinite(quantity.value) ||
+    quantity.value <= 0
+  ) {
+    errorMessage.value = 'Quantity must be greater than zero!'
     return
   }
 
@@ -67,6 +79,7 @@ const filteredItems = computed(() => {
       v-model="name"
       type="text"
       placeholder="Enter Item Name"
+      @input="clearError"
     />
 
     <input
@@ -74,6 +87,7 @@ const filteredItems = computed(() => {
       type="number"
       min="1"
       placeholder="Enter quantity"
+      @input="clearError"
     />
 
     <button type="submit">Add Item</button>

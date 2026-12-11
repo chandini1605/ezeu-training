@@ -1,4 +1,3 @@
-
 <script setup>
 import { ref, computed } from 'vue'
 
@@ -6,23 +5,40 @@ const billAmount = ref(0)
 const tipPercent = ref(10)
 const numberOfPeople = ref(1)
 
-const tipAmount = computed(() => {
+const errorMessage = computed(() => {
+  if (!Number.isFinite(billAmount.value) || billAmount.value < 0) {
+    return 'Bill amount cannot be negative.'
+  }
+
+  if (
+    !Number.isInteger(numberOfPeople.value) ||
+    numberOfPeople.value <= 0
+  ) {
+    return 'Number of people must be a positive whole number.'
+  }
+
+  return ''
+})
+
+const tipamount = computed(() => {
+  if (errorMessage.value) return 0
+
   return (billAmount.value * tipPercent.value) / 100
 })
 
-const totalBill = computed(() => {
-  return billAmount.value + tipAmount.value
+const totalbill = computed(() => {
+  if (errorMessage.value) return 0
+
+  return billAmount.value + tipamount.value
 })
 
 const amountPerPerson = computed(() => {
-  if (numberOfPeople.value <= 0) {
-    return 0
-  }
+  if (errorMessage.value) return 0
 
-  return totalBill.value / numberOfPeople.value
+  return totalbill.value / numberOfPeople.value
 })
 
-function resetForm() {
+function reset() {
   billAmount.value = 0
   tipPercent.value = 10
   numberOfPeople.value = 1
@@ -30,67 +46,63 @@ function resetForm() {
 </script>
 
 <template>
-  <h1>Tip & Bill Splitter</h1>
+  <h1>Tip Splitter</h1>
 
-  <label>Bill Amount</label>
-  <input v-model.number="billAmount" type="number">
-
-  <label>Number of People</label>
-  <input v-model.number="numberOfPeople" type="number" min="1">
-
-  <button
-    type="button"
-    @click="tipPercent = 5"
-    :class="{ selected: tipPercent === 5 }"
-  >
-    5% tip
-  </button>
-
-  <button
-    type="button"
-    @click="tipPercent = 10"
-    :class="{ selected: tipPercent === 10 }"
-  >
-    10% tip
-  </button>
-
-  <button
-    type="button"
-    @click="tipPercent = 15"
-    :class="{ selected: tipPercent === 15 }"
-  >
-    15% tip
-  </button>
-
-  <button
-    type="button"
-    @click="tipPercent = 20"
-    :class="{ selected: tipPercent === 20 }"
-  >
-    20% tip
-  </button>
-
-  <h4>Tip Amount: ₹{{ tipAmount }}</h4>
-  <h4>Total Bill: ₹{{ totalBill }}</h4>
-
-  <div v-if="numberOfPeople > 0">
-    <h2>Amount Per Person: ₹{{ amountPerPerson }}</h2>
+  <div>
+    <label>Bill Amount:</label>
+    <input
+      v-model.number="billAmount"
+      type="number"
+      min="0"
+      placeholder="Enter bill amount"
+    />
   </div>
+
+  <div>
+    <label>Tip Percentage:</label>
+    <input
+      v-model.number="tipPercent"
+      type="number"
+      min="0"
+    />
+  </div>
+
+  <div>
+    <label>Number of People:</label>
+    <input
+      v-model.number="numberOfPeople"
+      type="number"
+      min="1"
+      step="1"
+    />
+  </div>
+
+  <p v-if="errorMessage" class="error">
+    {{ errorMessage }}
+  </p>
 
   <div v-else>
-    <p>Please enter at least 1 person.</p>
+    <p>Tip Amount: ₹{{ tipamount.toFixed(2) }}</p>
+    <p>Total Bill: ₹{{ totalbill.toFixed(2) }}</p>
+    <p>Amount Per Person: ₹{{ amountPerPerson.toFixed(2) }}</p>
   </div>
 
-  <button type="button" @click="resetForm">
-    Reset
-  </button>
+  <button @click="reset">Reset</button>
 </template>
 
-<style>
-.selected {
+<style scoped>
+.error {
+  color: red;
   font-weight: bold;
-  background-color: lightblue;
-  color: black;
-  font-style: italic;
+}
+
+input {
+  display: block;
+  margin: 8px 0 15px;
+  padding: 8px;
+}
+
+button {
+  cursor: pointer;
 }
 </style>
