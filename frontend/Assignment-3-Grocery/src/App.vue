@@ -6,6 +6,7 @@ const array = ref([])
 const name = ref('')
 const quantity = ref(1)
 const errorMessage = ref('')
+const searchText = ref('')
 const nextId = ref(1)
 
 function addItem() {
@@ -16,13 +17,12 @@ function addItem() {
     return
   }
 
-  // Check for duplicate names (case-insensitive)
   const duplicate = array.value.some(
     item => item.name.toLowerCase() === trimmedName.toLowerCase()
   )
 
   if (duplicate) {
-    errorMessage.value = 'This item is already in your grocery list!'
+    errorMessage.value = 'This item already exists!'
     return
   }
 
@@ -46,9 +46,16 @@ function toggleBought(item) {
   item.bought = !item.bought
 }
 
-// Calculate the number of items still to buy
 const remainingItems = computed(() => {
   return array.value.filter(item => !item.bought).length
+})
+
+const filteredItems = computed(() => {
+  return array.value.filter(item =>
+    item.name.toLowerCase().includes(
+      searchText.value.trim().toLowerCase()
+    )
+  )
 })
 </script>
 
@@ -76,24 +83,31 @@ const remainingItems = computed(() => {
     {{ errorMessage }}
   </p>
 
+  <input
+    v-model="searchText"
+    type="text"
+    placeholder="Search grocery items"
+  />
+
   <p v-if="array.length === 0">
     Your grocery list is empty. Add your first item.
   </p>
 
+  <p v-else-if="filteredItems.length === 0">
+    No items match your search.
+  </p>
+
   <ul v-else>
     <li
-      v-for="item in array"
+      v-for="item in filteredItems"
       :key="item.id"
-      :class="{ b: item.bought }"
+      :class="{ bought: item.bought }"
     >
       <span @click="toggleBought(item)">
         {{ item.name }} — Quantity: {{ item.quantity }}
       </span>
 
-      <button
-        type="button"
-        @click="deleteItem(item.id)"
-      >
+      <button type="button" @click="deleteItem(item.id)">
         ✕
       </button>
     </li>
@@ -110,7 +124,16 @@ const remainingItems = computed(() => {
   color: red;
 }
 
-.b {
+.bought {
   text-decoration: line-through;
+}
+
+li {
+  margin-bottom: 10px;
+}
+
+button {
+  margin-left: 10px;
+  cursor: pointer;
 }
 </style>

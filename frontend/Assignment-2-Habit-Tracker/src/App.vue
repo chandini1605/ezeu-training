@@ -2,7 +2,6 @@
 <script setup>
 import { ref, computed } from 'vue'
 
-
 const habits = ref([
   { id: 1, name: 'Reading', done: false },
   { id: 2, name: 'Exercise', done: false },
@@ -11,13 +10,22 @@ const habits = ref([
   { id: 5, name: 'Drinking Water', done: false }
 ])
 
-// const habits = ref([])
 function toggleHabit(habit) {
   habit.done = !habit.done
 }
 
 const completedCount = computed(() => {
   return habits.value.filter(habit => habit.done).length
+})
+
+const completionPercentage = computed(() => {
+  if (habits.value.length === 0) {
+    return 0
+  }
+
+  return Math.round(
+    (completedCount.value / habits.value.length) * 100
+  )
 })
 
 function resetAll() {
@@ -49,16 +57,16 @@ function resetAll() {
     </li>
   </ul>
 
-  <p v-if="habits.length > 0">
-    {{ completedCount }} of {{ habits.length }} completed
-  </p>
+  <p>{{ completedCount }} of {{ habits.length }} completed</p>
+
+  <p>Completion: {{ completionPercentage }}%</p>
 
   <button v-if="habits.length > 0" @click="resetAll">
     Reset all
   </button>
 </template>
 
-<style>
+<style scoped>
 .completed {
   color: grey;
   text-decoration: line-through;
