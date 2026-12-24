@@ -1,278 +1,108 @@
-
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 
-const travellers = ref([])
-const travellerName = ref('')
-const expenses = ref([])
-const description = ref('')
-const amount = ref(0)
-const selectedPayer = ref('')
-const filterBy = ref('All')
-const errorMessage = ref('')
+const billAmount = ref(0)
+const tipPercent = ref(10)
+const numberOfPeople = ref(1)
 
-function addTraveller() {
-  const name = travellerName.value.trim()
-
-  if (name === '' || travellers.value.includes(name)) return
-
-  travellers.value.push(name)
-  travellerName.value = ''
-}
-
-function deleteTraveller(index) {
-  const name = travellers.value[index]
-
-  const hasPaidExpenses = expenses.value.some(
-    expense => expense.paidBy === name && expense.paid
-  )
-
-  if (hasPaidExpenses) {
-    errorMessage.value = 'Cannot delete a traveller with paid expenses.'
-    return
+const errorMessage = computed(() => {
+  if (!Number.isFinite(billAmount.value) || billAmount.value < 0) {
+    return 'Bill amount cannot be negative.'
   }
 
-  expenses.value = expenses.value.filter(expense => expense.paidBy !== name)
-  travellers.value.splice(index, 1)
-
-  if (selectedPayer.value === name) selectedPayer.value = ''
-  if (filterBy.value === name) filterBy.value = 'All'
-
-  errorMessage.value = ''
-}
-
-function addExpense() {
   if (
-    description.value.trim() === '' ||
-    amount.value <= 0 ||
-    !selectedPayer.value ||
-    !travellers.value.includes(selectedPayer.value)
-  ) return
-
-  expenses.value.push({
-    id: Date.now(),
-    description: description.value.trim(),
-    amount: Number(amount.value),
-    paidBy: selectedPayer.value,
-    paid: false
-  })
-
-  description.value = ''
-  amount.value = 0
-  selectedPayer.value = ''
-  errorMessage.value = ''
-}
-
-function togglePaid(id) {
-  const expense = expenses.value.find(item => item.id === id)
-
-  if (expense) {
-    expense.paid = !expense.paid
-    errorMessage.value = ''
-  }
-}
-
-function deleteExpense(id) {
-  const expense = expenses.value.find(item => item.id === id)
-
-  if (!expense) return
-
-  if (expense.paid) {
-    errorMessage.value = 'This expense is marked as paid and cannot be deleted.'
-    return
+    !Number.isInteger(numberOfPeople.value) ||
+    numberOfPeople.value <= 0
+  ) {
+    return 'Number of people must be a positive whole number.'
   }
 
-  expenses.value = expenses.value.filter(item => item.id !== id)
-  errorMessage.value = ''
-}
+  return ''
+})
 
-function totalSpent() {
-  return expenses.value.reduce((total, expense) => total + expense.amount, 0)
-}
+const tipamount = computed(() => {
+  if (errorMessage.value) return 0
 
-function fairShare() {
-  return travellers.value.length === 0
-    ? 0
-    : totalSpent() / travellers.value.length
-}
+  return (billAmount.value * tipPercent.value) / 100
+})
 
-function paidByTotal(name) {
-  return expenses.value
-    .filter(expense => expense.paidBy === name)
-    .reduce((total, expense) => total + expense.amount, 0)
-}
+const totalbill = computed(() => {
+  if (errorMessage.value) return 0
 
-function paidBy(name) {
-  return expenses.value.filter(expense => expense.paidBy === name)
-}
+  return billAmount.value + tipamount.value
+})
 
-function balance(name) {
-  return paidByTotal(name) - fairShare()
-}
+const amountPerPerson = computed(() => {
+  if (errorMessage.value) return 0
 
-function filteredExpenses() {
-  return filterBy.value === 'All'
-    ? expenses.value
-    : paidBy(filterBy.value)
+  return totalbill.value / numberOfPeople.value
+})
+
+function reset() {
+  billAmount.value = 0
+  tipPercent.value = 10
+  numberOfPeople.value = 1
 }
 </script>
 
 <template>
-  <h1>Travellers Expense Splitter</h1>
+  <h1>Tip Splitter</h1>
 
-  <h2>Travellers</h2>
-
-  <form @submit.prevent="addTraveller">
-    <input v-model="travellerName" placeholder="Traveller name" />
-    <button type="submit">Add Traveller</button>
-  </form>
-
-  <p v-if="travellers.length < 2">
-    Add at least 2 travellers to split expenses.
-  </p>
-
-  <ul>
-    <li v-for="(traveller, index) in travellers" :key="traveller">
-      {{ traveller }}
-      <button @click="deleteTraveller(index)">Delete</button>
-    </li>
-  </ul>
-
-  <h2>Expenses</h2>
-
-  <form @submit.prevent="addExpense">
-    <input v-model="description" placeholder="Description" />
-
+  <div>
+    <label>Bill Amount:</label>
     <input
-      v-model.number="amount"
+      v-model.number="billAmount"
       type="number"
-      min="0.01"
-      step="0.01"
-      placeholder="Amount"
+      min="0"
+      placeholder="Enter bill amount"
     />
+  </div>
 
-    <select v-model="selectedPayer">
-      <option value="" disabled>Paid by</option>
-      <option
-        v-for="traveller in travellers"
-        :key="traveller"
-        :value="traveller"
-      >
-        {{ traveller }}
-      </option>
-    </select>
+  <div>
+    <label>Tip Percentage:</label>
+    <input
+      v-model.number="tipPercent"
+      type="number"
+      min="0"
+    />
+  </div>
 
-    <button type="submit" :disabled="travellers.length === 0">
-      Add Expense
-    </button>
-  </form>
+  <div>
+    <label>Number of People:</label>
+    <input
+      v-model.number="numberOfPeople"
+      type="number"
+      min="1"
+      step="1"
+    />
+  </div>
 
-  <p>Total Spent: {{ totalSpent().toFixed(2) }}</p>
-  <p>Fair Share per Traveller: {{ fairShare().toFixed(2) }}</p>
-
-  <p v-if="errorMessage" style="color: red">
+  <p v-if="errorMessage" class="error">
     {{ errorMessage }}
   </p>
 
-  <label>Filter by payer:</label>
+  <div v-else>
+    <p>Tip Amount: ₹{{ tipamount.toFixed(2) }}</p>
+    <p>Total Bill: ₹{{ totalbill.toFixed(2) }}</p>
+    <p>Amount Per Person: ₹{{ amountPerPerson.toFixed(2) }}</p>
+  </div>
 
-  <select v-model="filterBy">
-    <option value="All">All</option>
-    <option
-      v-for="traveller in travellers"
-      :key="traveller"
-      :value="traveller"
-    >
-      {{ traveller }}
-    </option>
-  </select>
-
-  <ul v-if="filteredExpenses().length > 0">
-    <li v-for="expense in filteredExpenses()" :key="expense.id">
-      {{ expense.description }} —
-      {{ expense.amount.toFixed(2) }} —
-      Paid by {{ expense.paidBy }}
-
-      <strong v-if="expense.paid" style="color: green">
-        (Paid)
-      </strong>
-
-      <strong v-else style="color: orange">
-        (Unpaid)
-      </strong>
-
-      <button @click="togglePaid(expense.id)">
-        {{ expense.paid ? 'Mark Unpaid' : 'Mark Paid' }}
-      </button>
-
-      <button
-        @click="deleteExpense(expense.id)"
-        :disabled="expense.paid"
-      >
-        Delete
-      </button>
-    </li>
-  </ul>
-
-  <p v-else>No expenses yet.</p>
-
-  <h2>Settle Up</h2>
-
-  <p v-if="travellers.length < 2">
-    Add at least 2 travellers to calculate balances.
-  </p>
-
-  <table v-else>
-    <thead>
-      <tr>
-        <th>Name</th>
-        <th>Paid</th>
-        <th>Fair Share</th>
-        <th>Balance</th>
-      </tr>
-    </thead>
-
-    <tbody>
-      <tr v-for="traveller in travellers" :key="traveller">
-        <td>{{ traveller }}</td>
-        <td>{{ paidByTotal(traveller).toFixed(2) }}</td>
-        <td>{{ fairShare().toFixed(2) }}</td>
-
-        <td
-          :style="{
-            color: balance(traveller) > 0
-              ? 'green'
-              : balance(traveller) < 0
-                ? 'red'
-                : 'black'
-          }"
-        >
-          {{ balance(traveller).toFixed(2) }}
-        </td>
-      </tr>
-    </tbody>
-
-    <tfoot>
-      <tr>
-        <th>Total</th>
-        <th>{{ totalSpent().toFixed(2) }}</th>
-        <th>{{ (fairShare() * travellers.length).toFixed(2) }}</th>
-        <th>
-          {{
-            travellers.reduce(
-              (total, traveller) => total + balance(traveller),
-              0
-            ).toFixed(2)
-          }}
-        </th>
-      </tr>
-    </tfoot>
-  </table>
+  <button @click="reset">Reset</button>
 </template>
 
 <style scoped>
-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
+.error {
+  color: red;
+  font-weight: bold;
+}
+
+input {
+  display: block;
+  margin: 8px 0 15px;
+  padding: 8px;
+}
+
+button {
+  cursor: pointer;
 }
 </style>
