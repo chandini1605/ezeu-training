@@ -186,4 +186,47 @@ button {
   margin-left: 10px;
   cursor: pointer;
 }
+
+/* Day 26: Responsive mobile layout */
+@media (max-width: 600px) {
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 15px;
+  }
+
+  input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    font-size: 16px;
+  }
+
+  button {
+    margin-left: 0;
+    padding: 10px;
+    font-size: 16px;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  li span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  li button {
+    flex-shrink: 0;
+  }
+
+  ul {
+    padding-left: 0;
+  }
+}
 </style>
