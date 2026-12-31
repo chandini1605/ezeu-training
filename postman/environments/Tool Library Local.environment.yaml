@@ -1,7 +1,7 @@
 name: Tool Library Local
 values:
   - key: baseUrl
-    value: ""
+    value: "http://127.0.0.1:8000"
   - key: toolId
     value: ""
   - key: deleteToolId
