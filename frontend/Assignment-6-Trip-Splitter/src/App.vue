@@ -45,7 +45,10 @@ function deleteTraveller(index) {
     return
   }
 
-  expenses.value = expenses.value.filter(expense => expense.paidBy !== name)
+  expenses.value = expenses.value.filter(
+    expense => expense.paidBy !== name
+  )
+
   travellers.value.splice(index, 1)
 
   if (selectedPayer.value === name) selectedPayer.value = ''
@@ -91,7 +94,8 @@ function deleteExpense(id) {
   if (!expense) return
 
   if (expense.paid) {
-    errorMessage.value = 'This expense is marked as paid and cannot be deleted.'
+    errorMessage.value =
+      'This expense is marked as paid and cannot be deleted.'
     return
   }
 
@@ -100,7 +104,10 @@ function deleteExpense(id) {
 }
 
 function totalSpent() {
-  return expenses.value.reduce((total, expense) => total + expense.amount, 0)
+  return expenses.value.reduce(
+    (total, expense) => total + expense.amount,
+    0
+  )
 }
 
 function fairShare() {
@@ -123,6 +130,21 @@ function balance(name) {
   return paidByTotal(name) - fairShare()
 }
 
+// Day 27: Readable balance status
+function balanceStatus(name) {
+  const value = Number(balance(name).toFixed(2))
+
+  if (value > 0) {
+    return 'Gets back'
+  }
+
+  if (value < 0) {
+    return 'Owes'
+  }
+
+  return 'Settled'
+}
+
 function filteredExpenses() {
   return filterBy.value === 'All'
     ? expenses.value
@@ -136,7 +158,11 @@ function filteredExpenses() {
   <h2>Travellers</h2>
 
   <form @submit.prevent="addTraveller">
-    <input v-model="travellerName" placeholder="Traveller name" />
+    <input
+      v-model="travellerName"
+      placeholder="Traveller name"
+    />
+
     <button type="submit">Add Traveller</button>
   </form>
 
@@ -145,16 +171,25 @@ function filteredExpenses() {
   </p>
 
   <ul>
-    <li v-for="(traveller, index) in travellers" :key="traveller">
+    <li
+      v-for="(traveller, index) in travellers"
+      :key="traveller"
+    >
       {{ traveller }}
-      <button @click="deleteTraveller(index)">Delete</button>
+
+      <button @click="deleteTraveller(index)">
+        Delete
+      </button>
     </li>
   </ul>
 
   <h2>Expenses</h2>
 
   <form @submit.prevent="addExpense">
-    <input v-model="description" placeholder="Description" />
+    <input
+      v-model="description"
+      placeholder="Description"
+    />
 
     <input
       v-model.number="amount"
@@ -166,6 +201,7 @@ function filteredExpenses() {
 
     <select v-model="selectedPayer">
       <option value="" disabled>Paid by</option>
+
       <option
         v-for="traveller in travellers"
         :key="traveller"
@@ -175,13 +211,20 @@ function filteredExpenses() {
       </option>
     </select>
 
-    <button type="submit" :disabled="travellers.length === 0">
+    <button
+      type="submit"
+      :disabled="travellers.length === 0"
+    >
       Add Expense
     </button>
   </form>
 
   <p>Total Spent: {{ totalSpent().toFixed(2) }}</p>
-  <p>Fair Share per Traveller: {{ fairShare().toFixed(2) }}</p>
+
+  <p>
+    Fair Share per Traveller:
+    {{ fairShare().toFixed(2) }}
+  </p>
 
   <p v-if="errorMessage" style="color: red">
     {{ errorMessage }}
@@ -191,6 +234,7 @@ function filteredExpenses() {
 
   <select v-model="filterBy">
     <option value="All">All</option>
+
     <option
       v-for="traveller in travellers"
       :key="traveller"
@@ -201,7 +245,10 @@ function filteredExpenses() {
   </select>
 
   <ul v-if="filteredExpenses().length > 0">
-    <li v-for="expense in filteredExpenses()" :key="expense.id">
+    <li
+      v-for="expense in filteredExpenses()"
+      :key="expense.id"
+    >
       {{ expense.description }} —
       {{ expense.amount.toFixed(2) }} —
       Paid by {{ expense.paidBy }}
@@ -247,25 +294,40 @@ function filteredExpenses() {
         <th>Paid</th>
         <th>Fair Share</th>
         <th>Balance</th>
+
+        <!-- Day 27: Status column -->
+        <th>Status</th>
       </tr>
     </thead>
 
     <tbody>
-      <tr v-for="traveller in travellers" :key="traveller">
+      <tr
+        v-for="traveller in travellers"
+        :key="traveller"
+      >
         <td>{{ traveller }}</td>
-        <td>{{ paidByTotal(traveller).toFixed(2) }}</td>
+
+        <td>
+          {{ paidByTotal(traveller).toFixed(2) }}
+        </td>
+
         <td>{{ fairShare().toFixed(2) }}</td>
 
         <td
           :style="{
-            color: balance(traveller) > 0
+            color: balanceStatus(traveller) === 'Gets back'
               ? 'green'
-              : balance(traveller) < 0
+              : balanceStatus(traveller) === 'Owes'
                 ? 'red'
                 : 'black'
           }"
         >
           {{ balance(traveller).toFixed(2) }}
+        </td>
+
+        <!-- Day 27: Status independent of colour -->
+        <td>
+          {{ balanceStatus(traveller) }}
         </td>
       </tr>
     </tbody>
@@ -273,8 +335,13 @@ function filteredExpenses() {
     <tfoot>
       <tr>
         <th>Total</th>
+
         <th>{{ totalSpent().toFixed(2) }}</th>
-        <th>{{ (fairShare() * travellers.length).toFixed(2) }}</th>
+
+        <th>
+          {{ (fairShare() * travellers.length).toFixed(2) }}
+        </th>
+
         <th>
           {{
             travellers.reduce(
@@ -283,6 +350,8 @@ function filteredExpenses() {
             ).toFixed(2)
           }}
         </th>
+
+        <td></td>
       </tr>
     </tfoot>
   </table>
