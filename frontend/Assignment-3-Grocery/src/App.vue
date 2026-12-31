@@ -1,3 +1,4 @@
+
 <script setup>
 import { ref, computed, nextTick } from 'vue'
 
@@ -122,9 +123,14 @@ const filteredItems = computed(() => {
     Your grocery list is empty. Add your first item.
   </p>
 
-  <p v-else-if="filteredItems.length === 0">
-    No items match your search.
-  </p>
+  <!-- Day 25: No-results recovery action -->
+  <div v-else-if="filteredItems.length === 0">
+    <p>No items match your search.</p>
+
+    <button type="button" @click="searchText = ''">
+      Clear Search
+    </button>
+  </div>
 
   <ul v-else>
     <li
@@ -149,11 +155,23 @@ const filteredItems = computed(() => {
     {{ array.length }} items.
     {{ remainingItems }} still to buy.
   </p>
+
+  <!-- Day 25: Purchase completion state -->
+  <p
+    v-if="array.length > 0 && remainingItems === 0"
+    class="success"
+  >
+    All grocery items have been purchased!
+  </p>
 </template>
 
 <style scoped>
 .error {
   color: red;
+}
+
+.success {
+  color: green;
 }
 
 .bought {
