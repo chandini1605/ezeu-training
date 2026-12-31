@@ -14,10 +14,23 @@ const errorMessage = ref('')
 function addTraveller() {
   const name = travellerName.value.trim()
 
-  if (name === '' || travellers.value.includes(name)) return
+  if (name === '') {
+    errorMessage.value = 'Please enter a traveller name.'
+    return
+  }
+
+  if (
+    travellers.value.some(
+      traveller => traveller.toLowerCase() === name.toLowerCase()
+    )
+  ) {
+    errorMessage.value = 'Traveller name already exists.'
+    return
+  }
 
   travellers.value.push(name)
   travellerName.value = ''
+  errorMessage.value = ''
 }
 
 function deleteTraveller(index) {
