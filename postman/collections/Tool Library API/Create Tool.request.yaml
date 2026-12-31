@@ -1,0 +1,31 @@
+$kind: http-request
+url: "{{baseUrl}}/tools"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"name\": \"Postman Practice Monitor\",\r
+
+    \    \"category\": \"Electronics\",\r
+
+    \    \"available\": true\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 201", function () {
+          pm.response.to.have.status(201);
+      });
+
+      pm.test("Tool created successfully", function () {
+          const jsonData = pm.response.json();
+          pm.expect(jsonData.tool.name).to.eql("Postman Practice Monitor");
+      });
+
+      if (pm.response.code === 201) {
+          pm.environment.set("toolId", pm.response.json().tool.id);
+      }
+    language: text/javascript
+order: 2000

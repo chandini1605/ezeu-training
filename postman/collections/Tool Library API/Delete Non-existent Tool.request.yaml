@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{baseUrl}}/tools/{{deleteToolId}}"
+method: DELETE
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 404", function () {
+          pm.response.to.have.status(404);
+      });
+
+      pm.test("Error message is returned", function () {
+          pm.expect(pm.response.json().detail)
+              .to.be.a("string").and.not.be.empty;
+      });
+    language: text/javascript
+order: 9000

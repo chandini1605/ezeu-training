@@ -1,0 +1,8 @@
+name: Tool Library Local
+values:
+  - key: baseUrl
+    value: ""
+  - key: toolId
+    value: ""
+  - key: deleteToolId
+    value: ""
