@@ -1,0 +1,28 @@
+$kind: http-request
+url: "{{baseUrl}}/tools/{{toolId}}"
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \    \"name\": \"Updated Postman Monitor\",\r
+
+    \    \"category\": \"{{newCategory}}\",\r
+
+    \    \"available\": false\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 200", function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Category updated successfully", function () {
+          // This test is expected to fail if the request body is invalid
+          pm.expect(pm.response.json().category)
+              .to.eql(pm.variables.get("newCategory"));
+      });
+    language: text/javascript
+order: 6000

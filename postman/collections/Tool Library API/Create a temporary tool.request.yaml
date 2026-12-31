@@ -1,0 +1,31 @@
+$kind: http-request
+url: "{{baseUrl}}/tools"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"name\": \"Temporary Delete Tool\",\r
+
+    \    \"category\": \"Electronics\",\r
+
+    \    \"available\": true\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 201", function () {
+          pm.response.to.have.status(201);
+      });
+
+      pm.test("Temporary tool created successfully", function () {
+          const jsonData = pm.response.json();
+          pm.expect(jsonData.tool.name).to.eql("Temporary Delete Tool");
+      });
+
+      if (pm.response.code === 201) {
+          pm.environment.set("deleteToolId", pm.response.json().tool.id);
+      }
+    language: text/javascript
+order: 7000

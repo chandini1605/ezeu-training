@@ -1,0 +1,27 @@
+$kind: http-request
+url: "{{baseUrl}}/tools/{{toolId}}"
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \    \"name\": \"Updated Postman Monitor\",\r
+
+    \    \"category\": \"Electronics\",\r
+
+    \    \"available\": false\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 200", function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Tool name updated successfully", function () {
+          pm.expect(pm.response.json().tool.name)
+              .to.eql("Updated Postman Monitor");
+      });
+    language: text/javascript
+order: 5000

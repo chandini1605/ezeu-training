@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{baseUrl}}/tools/{{deleteToolId}}"
+method: DELETE
+order: 8000
